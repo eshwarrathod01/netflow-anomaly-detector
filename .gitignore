@@ -1,0 +1,69 @@
+# .gitignore for NetFlow Anomaly Detection System
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# PySpark / Spark
+metastore_db/
+derby.log
+spark-warehouse/
+
+# Kafka & Checkpoints
+/tmp/checkpoint-*
+*.log
+
+# Docker
+.docker/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Data files
+data/
+*.csv
+*.parquet
+*.json.gz
+
+# Model artifacts
+models/*.pkl
+models/*.h5
+models/*.pt
+models/*.onnx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local

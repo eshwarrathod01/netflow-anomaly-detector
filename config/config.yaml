@@ -1,0 +1,50 @@
+# Anomaly Detection Configuration
+
+# Kafka Settings
+kafka:
+  bootstrap_servers: "localhost:9092"
+  input_topic: "netflow-logs"
+  output_topic: "anomaly-alerts"
+  consumer_group: "netflow-anomaly-detector"
+
+# Streaming Settings
+streaming:
+  window_duration: "1 minute"
+  watermark_delay: "2 minutes"
+  checkpoint_location: "/tmp/checkpoint-anomalies"
+
+# Anomaly Detection Parameters
+anomaly_detection:
+  # Simple threshold-based detection
+  threshold_bytes: 100000  # 100 KB in 1-minute window
+  
+  # Statistical detection (future enhancement)
+  baseline_window: "1 hour"
+  baseline_slide: "10 minutes"
+  sigma_multiplier: 3.0  # Number of standard deviations
+  
+  # ML-based detection (future enhancement)
+  model_type: "isolation_forest"  # or "lstm", "arima"
+  model_path: "./models/anomaly_model.pkl"
+  confidence_threshold: 0.95
+
+# Data Generator Settings
+data_generator:
+  events_per_second: 10
+  anomaly_interval: 90  # Inject anomaly every N events
+  anomaly_multiplier: 10  # Multiply bytes by this factor for anomalies
+  src_ip_pool_size: 20
+  dst_ip_pool_size: 10
+
+# Alerting Settings
+alerting:
+  enabled: true
+  channels:
+    - console
+    # - slack
+    # - pagerduty
+    # - email
+  severity_levels:
+    high: 3.0  # > 3 sigma
+    medium: 2.0  # > 2 sigma
+    low: 1.5  # > 1.5 sigma

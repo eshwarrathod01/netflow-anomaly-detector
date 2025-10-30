@@ -1,0 +1,67 @@
+version: '3.8'
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+
+  data-generator:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    container_name: data-generator
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: 'kafka:9092'
+      TOPIC: 'netflow-logs'
+    command: ["python", "data_generator.py"]
+    restart: unless-stopped
+
+  stream-processor:
+    build:
+      context: ./src
+      dockerfile: Dockerfile.spark
+    container_name: stream-processor
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: 'kafka:9092'
+      INPUT_TOPIC: 'netflow-logs'
+      OUTPUT_TOPIC: 'anomaly-alerts'
+    restart: unless-stopped
+
+  alert-consumer:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    container_name: alert-consumer
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: 'kafka:9092'
+      TOPIC: 'anomaly-alerts'
+    command: ["python", "alert_consumer.py"]
+    restart: unless-stopped
+
+networks:
+  default:
+    driver: bridge

@@ -1,0 +1,18 @@
+# Dockerfile for PySpark streaming processor
+FROM bitnami/spark:3.4.1
+
+USER root
+
+# Install Python dependencies
+RUN pip install --no-cache-dir pyspark==3.4.1
+
+# Copy PySpark application
+COPY stream_processor.py /opt/spark-app/stream_processor.py
+
+WORKDIR /opt/spark-app
+
+# Run the streaming application
+CMD ["spark-submit", \
+     "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.1", \
+     "--master", "local[*]", \
+     "stream_processor.py"]
